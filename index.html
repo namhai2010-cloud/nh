@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Văn học Đại Việt</title>
+
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  text-align: center;
+  color: white;
+  background: url("https://images.unsplash.com/photo-1524492449090-1d5e6f7c2c36") no-repeat center/cover;
+}
+
+.screen {
+  display: none;
+  padding: 20px;
+}
+
+.active {
+  display: block;
+}
+
+.container {
+  background: rgba(0,0,0,0.6);
+  padding: 20px;
+  border-radius: 15px;
+  max-width: 600px;
+  margin: auto;
+}
+
+button {
+  padding: 12px;
+  margin: 10px;
+  border: none;
+  border-radius: 8px;
+  width: 80%;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.start-btn { background: #06d6a0; }
+.answer-btn { background: white; color: black; }
+.correct { background: #06d6a0 !important; }
+.wrong { background: #ef476f !important; }
+
+img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+#timer {
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MÀN HÌNH MỞ ĐẦU -->
+<div id="start-screen" class="screen active">
+  <div class="container">
+    <h1>🏛️ Quiz Văn học Đại Việt</h1>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2e/Temple_of_Literature_Hanoi.jpg">
+    <p>Khám phá thành tựu văn học thời Lý – Trần – Lê</p>
+    <button class="start-btn" onclick="startGame()">Bắt đầu</button>
+  </div>
+</div>
+
+<!-- MÀN HÌNH GAME -->
+<div id="quiz-screen" class="screen">
+  <div class="container">
+    <h2 id="question"></h2>
+    <img id="question-image">
+    <div id="timer">⏱️ 10s</div>
+    <div id="answers"></div>
+  </div>
+</div>
+
+<!-- MÀN HÌNH KẾT QUẢ -->
+<div id="result-screen" class="screen">
+  <div class="container">
+    <h2>🎉 Hoàn thành!</h2>
+    <img src="https://cdn-icons-png.flaticon.com/512/190/190411.png" width="120">
+    <p id="score"></p>
+    <button onclick="location.reload()">Chơi lại</button>
+  </div>
+</div>
+
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+const quiz = [
+  {
+    question: "Chữ viết nào do người Việt sáng tạo?",
+    image: "https://upload.wikimedia.org/wikipedia/commons/6/6f/Chu_nom.jpg",
+    answers: ["Chữ Hán", "Chữ Nôm", "Chữ Quốc ngữ", "Chữ Phạn"],
+    correct: 1
+  },
+  {
+    question: "“Bình Ngô đại cáo” do ai viết?",
+    image: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Nguyen_Trai.jpg",
+    answers: ["Lý Thường Kiệt", "Nguyễn Trãi", "Trần Hưng Đạo", "Lê Lợi"],
+    correct: 1
+  },
+  {
+    question: "“Hịch tướng sĩ” gắn với nhân vật nào?",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/3f/Tran_Hung_Dao_statue.jpg",
+    answers: ["Nguyễn Trãi", "Trần Quốc Tuấn", "Lý Công Uẩn", "Quang Trung"],
+    correct: 1
+  },
+  {
+    question: "Nội dung chính của văn học Đại Việt?",
+    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    answers: ["Khoa học", "Yêu nước", "Giải trí", "Công nghệ"],
+    correct: 1
+  },
+  {
+    question: "Văn học chữ Nôm phản ánh gì?",
+    image: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f",
+    answers: ["Thiên văn", "Đời sống người Việt", "Chiến tranh thế giới", "Robot"],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+function startGame() {
+  document.getElementById("start-screen").classList.remove("active");
+  document.getElementById("quiz-screen").classList.add("active");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timer);
+  time = 10;
+  startTimer();
+
+  const q = quiz[current];
+  document.getElementById("question").innerText = q.question;
+
+  const img = document.getElementById("question-image");
+  img.src = q.image;
+
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.answers.forEach((ans, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = ans;
+    btn.className = "answer-btn";
+    btn.onclick = () => checkAnswer(btn, index);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function startTimer() {
+  document.getElementById("timer").innerText = "⏱️ " + time + "s";
+  timer = setInterval(() => {
+    time--;
+    document.getElementById("timer").innerText = "⏱️ " + time + "s";
+    if (time === 0) nextQuestion();
+  }, 1000);
+}
+
+function checkAnswer(button, index) {
+  clearInterval(timer);
+
+  const buttons = document.querySelectorAll(".answer-btn");
+
+  if (index === quiz[current].correct) {
+    button.classList.add("correct");
+    document.getElementById("correctSound").play();
+    score++;
+  } else {
+    button.classList.add("wrong");
+    document.getElementById("wrongSound").play();
+    buttons[quiz[current].correct].classList.add("correct");
+  }
+
+  setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+  current++;
+  if (current < quiz.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz-screen").classList.remove("active");
+  document.getElementById("result-screen").classList.add("active");
+  document.getElementById("score").innerText = 
+    "Bạn đạt: " + score + "/" + quiz.length;
+}
+</script>
+
+</body>
+</html>
